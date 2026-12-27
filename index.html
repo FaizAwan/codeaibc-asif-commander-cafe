@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>COMMANDER CAFE — Commander City</title>
+<meta name="description" content="COMMANDER CAFE, a luxury coffee house concept for Commander City, Karachi. Scroll into the cup, drag the menu, build your brew.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Marcellus&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#f4ecdc; --cream2:#efe3cb; --paper:#faf5ea;
+  --coffee:#2a1a10; --coffee2:#3d2617; --mocha:#6b4429;
+  --gold:#b98c45; --gold2:#d9b877; --ink:#241610; --muted:#7a6753;
+  --line:rgba(107,68,41,.22);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--cream);color:var(--ink);overflow-x:hidden;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+img{display:block;max-width:100%}
+button{font:inherit;cursor:pointer;min-height:44px}
+.serif{font-family:"Cormorant Garamond",serif}
+.display{font-family:Marcellus,serif;font-weight:400;letter-spacing:.02em}
+
+/* ---------- header ---------- */
+header{position:fixed;inset:0 0 auto 0;z-index:60;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:12px clamp(16px,4vw,44px);
+  background:linear-gradient(180deg,rgba(244,236,220,.92),rgba(244,236,220,.55) 70%,transparent);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--coffee)}
+.brand .mark{width:38px;height:38px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;
+  font-family:Marcellus,serif;color:var(--gold);font-size:17px;background:rgba(250,245,234,.7)}
+.brand b{font-family:Marcellus,serif;font-weight:400;letter-spacing:.22em;font-size:14px}
+.brand small{display:block;letter-spacing:.32em;font-size:8.5px;color:var(--muted);font-weight:700;margin-top:2px}
+nav{display:flex;gap:26px}
+nav a{color:var(--coffee2);text-decoration:none;font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;padding:12px 2px}
+nav a:hover{color:var(--gold)}
+.cart-btn{border:1px solid var(--coffee);background:var(--coffee);color:var(--cream);border-radius:999px;
+  padding:0 18px;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.cart-btn .n{background:var(--gold);color:#fff;border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px;padding:0 6px}
+
+/* ---------- pinned 3D hero ---------- */
+.hero-scroll{height:280vh;position:relative}
+.hero{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;place-items:center;
+  background:
+    radial-gradient(90% 65% at 50% 38%,#fbf5e6 0%,var(--cream) 46%,var(--cream2) 100%)}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(55% 42% at 50% 46%,rgba(217,184,119,.38),transparent 70%)}
+.hero-dark{position:absolute;inset:0;background:radial-gradient(80% 70% at 50% 45%,#4a2c17,#1d1007 78%);opacity:0;pointer-events:none}
+.giant{position:absolute;inset:0;z-index:1;pointer-events:none;display:flex;flex-direction:column;
+  align-items:center;justify-content:space-between;padding:16.5svh 0 17.5svh;text-align:center}
+.giant .l1,.giant .l2{display:block;font-family:Marcellus,serif;line-height:.95;color:var(--coffee);white-space:nowrap}
+.giant .l1{font-size:clamp(38px,9.6vw,148px);letter-spacing:.03em}
+.giant .l2{font-size:clamp(38px,9.6vw,148px);letter-spacing:.52em;margin-left:.52em;
+  color:transparent;-webkit-text-stroke:1.5px rgba(107,68,41,.6)}
+.hero-kicker{position:absolute;top:15svh;left:0;right:0;text-align:center;z-index:4;pointer-events:none}
+.hero-kicker .rule{display:inline-block;width:44px;height:1px;background:var(--gold);vertical-align:middle;margin:0 14px}
+.hero-kicker span{font-size:11px;font-weight:800;letter-spacing:.42em;text-transform:uppercase;color:var(--mocha)}
+.cup-wrap{position:relative;z-index:3;width:min(76vw,470px);aspect-ratio:1;will-change:transform}
+.cup{width:100%;height:100%;object-fit:cover;border-radius:50%;
+  box-shadow:0 50px 90px -30px rgba(42,26,16,.55),0 18px 34px rgba(42,26,16,.28),inset 0 0 0 1px rgba(255,255,255,.4)}
+.cup-ring{position:absolute;inset:-7.5%;border:1px solid rgba(185,140,69,.75);border-radius:50%;pointer-events:none}
+.cup-ring::after{content:"";position:absolute;inset:3.2%;border:1px dashed rgba(185,140,69,.45);border-radius:50%}
+.orbit{position:absolute;inset:-11%;pointer-events:none;animation:spin 46s linear infinite;opacity:.85}
+.orbit text{font-size:8.6px;letter-spacing:.5em;fill:var(--mocha);font-weight:700;font-family:Manrope,sans-serif;text-transform:uppercase}
+@keyframes spin{to{transform:rotate(360deg)}}
+.steam{position:absolute;left:50%;top:-16%;width:60%;height:34%;transform:translateX(-50%);pointer-events:none;z-index:4}
+.steam i{position:absolute;bottom:0;width:16%;height:100%;border-radius:50%;
+  background:linear-gradient(180deg,transparent,rgba(255,252,244,.85),transparent);
+  filter:blur(9px);opacity:0;animation:rise 4.6s ease-in-out infinite}
+.steam i:nth-child(1){left:22%}
+.steam i:nth-child(2){left:44%;animation-delay:1.5s;height:118%}
+.steam i:nth-child(3){left:66%;animation-delay:3s}
+@keyframes rise{0%{transform:translateY(26%) translateX(0) scaleX(1);opacity:0}
+  35%{opacity:.85}100%{transform:translateY(-46%) translateX(14%) scaleX(1.7);opacity:0}}
+.hero-foot{position:absolute;left:0;right:0;bottom:5.5svh;z-index:4;text-align:center;pointer-events:none;padding:0 20px}
+.hero-foot p{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(20px,3.4vw,30px);color:var(--coffee2)}
+.scroll-hint{margin-top:14px;font-size:10px;font-weight:800;letter-spacing:.4em;text-transform:uppercase;color:var(--muted)}
+.scroll-hint::after{content:"";display:block;width:1px;height:38px;margin:10px auto 0;
+  background:linear-gradient(180deg,var(--gold),transparent);animation:drip 2.2s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(.3);transform-origin:top}55%{transform:scaleY(1)}100%{transform:scaleY(.3);transform-origin:top}}
+.hero-inside{position:absolute;inset:auto 0 9svh 0;z-index:5;text-align:center;opacity:0;pointer-events:none;padding:0 22px}
+.hero-inside h2{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;color:#fdf6e7;
+  font-size:clamp(34px,7vw,76px);line-height:1.05;text-shadow:0 4px 34px rgba(0,0,0,.55)}
+.hero-inside p{margin-top:12px;color:var(--gold2);font-size:11px;font-weight:800;letter-spacing:.42em;text-transform:uppercase}
+.chip{position:absolute;z-index:4;background:rgba(250,245,234,.82);backdrop-filter:blur(8px);
+  border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:11px;font-weight:800;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--coffee2);box-shadow:0 14px 30px -14px rgba(42,26,16,.4)}
+.chip b{color:var(--gold)}
+.chip-a{left:5vw;top:34svh}.chip-b{right:5vw;top:58svh}
+
+/* ---------- marquee ---------- */
+.marquee{background:var(--coffee);color:var(--gold2);overflow:hidden;padding:15px 0;border-block:1px solid var(--gold)}
+.marquee .track{display:flex;gap:0;width:max-content;animation:mq 30s linear infinite}
+.marquee span{font-family:Marcellus,serif;letter-spacing:.34em;font-size:13px;padding:0 26px;white-space:nowrap}
+.marquee i{color:var(--gold);font-style:normal}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ---------- sections ---------- */
+section{padding:clamp(64px,10vw,120px) clamp(18px,5vw,64px)}
+.sec-head{max-width:1240px;margin:0 auto 40px;display:flex;align-items:flex-end;justify-content:space-between;gap:22px;flex-wrap:wrap}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.42em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.sec-head h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(42px,7vw,84px);line-height:.98;color:var(--coffee)}
+.sec-head h2 em{font-style:italic;color:var(--mocha)}
+.sec-head .side{max-width:330px;color:var(--muted);font-size:15px;line-height:1.65}
+.demo-tag{display:inline-block;border:1px solid var(--gold);color:var(--mocha);border-radius:999px;
+  padding:7px 14px;font-size:10.5px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;background:rgba(250,245,234,.6)}
+
+/* menu drag rail */
+.rail-wrap{max-width:1240px;margin:0 auto;position:relative}
+.rail{display:flex;gap:22px;overflow-x:auto;padding:8px 4px 26px;scroll-snap-type:x proximity;
+  scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch}
+.rail::-webkit-scrollbar{display:none}
+.rail.dragging{cursor:grabbing;scroll-snap-type:none}
+.card{flex:0 0 min(78vw,340px);scroll-snap-align:start;background:var(--paper);border:1px solid var(--line);
+  border-radius:26px;overflow:hidden;box-shadow:0 30px 55px -32px rgba(42,26,16,.45);user-select:none}
+.card .ph{height:250px;overflow:hidden;position:relative}
+.card .ph img{width:100%;height:100%;object-fit:cover;pointer-events:none;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.card:hover .ph img{transform:scale(1.06)}
+.card .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(29,16,7,.42))}
+.card .no{position:absolute;z-index:2;top:14px;left:16px;color:#fdf6e7;font-family:Marcellus,serif;letter-spacing:.3em;font-size:12px}
+.card .body{padding:20px 22px 22px}
+.card h3{font-family:"Cormorant Garamond",serif;font-size:30px;font-weight:600;color:var(--coffee);line-height:1.05}
+.card p{color:var(--muted);font-size:13.5px;line-height:1.6;margin:8px 0 16px;min-height:43px}
+.card .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.price{font-weight:800;color:var(--coffee);font-size:17px}
+.price small{display:block;font-size:9.5px;letter-spacing:.26em;color:var(--gold);text-transform:uppercase;margin-bottom:2px}
+.add-btn{border:1px solid var(--coffee);background:transparent;color:var(--coffee);border-radius:999px;
+  padding:0 20px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;transition:.25s}
+.add-btn:hover,.add-btn:active{background:var(--coffee);color:var(--gold2)}
+.drag-note{max-width:1240px;margin:2px auto 0;display:flex;align-items:center;gap:14px;color:var(--muted);
+  font-size:11px;font-weight:800;letter-spacing:.3em;text-transform:uppercase}
+.drag-note::before,.drag-note::after{content:"";height:1px;background:var(--line);flex:1}
+
+/* brew builder */
+.brew{background:radial-gradient(90% 90% at 15% 0%,#4a2c17 0%,var(--coffee) 55%,#1d1007 100%);color:var(--cream)}
+.brew .sec-head h2{color:#fdf6e7}.brew .sec-head h2 em{color:var(--gold2)}
+.brew .side{color:#cbb694}
+.brew-grid{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:400px 1fr;gap:clamp(30px,6vw,80px);align-items:center}
+.glass-stage{text-align:center}
+.glass{width:210px;height:300px;margin:0 auto;position:relative;
+  border:2px solid rgba(217,184,119,.65);border-top:none;border-radius:14px 14px 42px 42px;
+  overflow:hidden;background:rgba(250,245,234,.06);box-shadow:0 44px 70px -34px rgba(0,0,0,.75),inset 0 0 40px rgba(217,184,119,.12)}
+.glass::before{content:"";position:absolute;inset:0 auto 0 14px;width:26px;z-index:5;
+  background:linear-gradient(90deg,rgba(255,255,255,.22),transparent)}
+.layer{position:absolute;left:0;right:0;bottom:0;transition:height .7s cubic-bezier(.2,.8,.2,1),background .5s}
+#ly-syrup{background:linear-gradient(180deg,#a86f2c,#7c4d18)}
+#ly-milk{background:linear-gradient(180deg,#f6ead2,#e8d3ac)}
+#ly-coffee{background:linear-gradient(180deg,#5a3620,#33200f)}
+#ly-foam{background:linear-gradient(180deg,#fffaf0,#efdfc2)}
+.glass-name{margin-top:24px;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:27px;color:#fdf6e7;min-height:34px}
+.glass-price{margin-top:4px;color:var(--gold2);font-weight:800;letter-spacing:.14em;font-size:15px}
+.opt-group{margin-bottom:26px}
+.opt-group h4{font-size:11px;font-weight:800;letter-spacing:.36em;text-transform:uppercase;color:var(--gold2);margin-bottom:12px}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opt{border:1px solid rgba(217,184,119,.45);background:rgba(250,245,234,.05);color:var(--cream);
+  border-radius:999px;padding:0 18px;font-size:13.5px;font-weight:700;transition:.22s}
+.opt small{color:#cbb694;font-weight:600;margin-left:6px}
+.opt[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#241610}
+.opt[aria-pressed="true"] small{color:#5a3d16}
+.brew-add{margin-top:8px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#241610;border:none;
+  border-radius:999px;padding:0 34px;height:56px;font-size:13px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;
+  box-shadow:0 22px 40px -18px rgba(185,140,69,.8)}
+
+/* story / interior */
+.story-grid{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(24px,4vw,54px);align-items:stretch}
+.story-main{border-radius:30px;overflow:hidden;position:relative;min-height:480px;box-shadow:0 44px 80px -40px rgba(42,26,16,.55)}
+.story-main img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%}
+.story-main figcaption{position:absolute;left:0;right:0;bottom:0;padding:70px 30px 26px;color:#fdf6e7;
+  background:linear-gradient(180deg,transparent,rgba(29,16,7,.78))}
+.story-main figcaption b{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;font-size:clamp(28px,4vw,42px);display:block;line-height:1.1}
+.story-main figcaption span{font-size:11px;font-weight:800;letter-spacing:.34em;text-transform:uppercase;color:var(--gold2)}
+.story-side{display:grid;gap:24px}
+.story-side .beans{border-radius:30px;overflow:hidden;min-height:210px;position:relative}
+.story-side .beans img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.story-card{background:var(--paper);border:1px solid var(--line);border-radius:30px;padding:30px}
+.story-card h3{font-family:"Cormorant Garamond",serif;font-size:32px;font-weight:600;color:var(--coffee);line-height:1.1;margin-bottom:12px}
+.story-card p{color:var(--muted);line-height:1.75;font-size:15px}
+.story-card .sig{margin-top:18px;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:22px;color:var(--mocha)}
+
+/* visit */
+.visit{background:var(--cream2)}
+.visit-grid{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.visit-card{background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:30px 28px}
+.visit-card .ic{width:46px;height:46px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;margin-bottom:18px}
+.visit-card .ic svg{width:20px;height:20px;stroke:var(--gold);fill:none;stroke-width:1.6}
+.visit-card h3{font-family:Marcellus,serif;font-weight:400;letter-spacing:.14em;font-size:16px;color:var(--coffee);text-transform:uppercase;margin-bottom:10px}
+.visit-card p{color:var(--muted);line-height:1.7;font-size:14.5px}
+.visit-card p b{color:var(--coffee2)}
+
+footer{background:#1d1007;color:#cbb694;text-align:center;padding:64px 20px calc(44px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+footer .f-brand{font-family:Marcellus,serif;letter-spacing:.4em;font-size:clamp(20px,4.6vw,34px);color:#fdf6e7}
+footer .f-brand i{color:var(--gold);font-style:normal}
+footer p{margin-top:16px;font-size:12px;letter-spacing:.24em;text-transform:uppercase;line-height:2}
+footer .demo{margin-top:10px;color:#8d7557;letter-spacing:.14em;text-transform:none;font-size:12.5px}
+
+/* cart drawer */
+.scrim{position:fixed;inset:0;background:rgba(29,16,7,.55);backdrop-filter:blur(3px);z-index:80;opacity:0;pointer-events:none;transition:.35s}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:90;width:min(92vw,420px);background:var(--paper);
+  transform:translateX(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;
+  box-shadow:-30px 0 70px rgba(29,16,7,.35)}
+.drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:22px 24px;border-bottom:1px solid var(--line)}
+.drawer-head h3{font-family:"Cormorant Garamond",serif;font-size:32px;font-weight:600;color:var(--coffee)}
+.drawer-head small{display:block;font-family:Manrope,sans-serif;font-size:10px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-top:2px}
+.icon-btn{width:44px;height:44px;border:1px solid var(--line);background:transparent;border-radius:50%;font-size:18px;color:var(--coffee)}
+.drawer-items{flex:1;overflow-y:auto;padding:10px 24px}
+.empty{text-align:center;color:var(--muted);padding:56px 10px;line-height:1.7}
+.empty .serif{font-size:28px;font-style:italic;color:var(--mocha);display:block;margin-bottom:8px}
+.c-item{display:grid;grid-template-columns:54px 1fr auto;grid-template-areas:"thumb info info" "thumb qty amt";
+  column-gap:14px;row-gap:8px;padding:16px 0;border-bottom:1px solid var(--line);align-items:center}
+.c-item img{grid-area:thumb;width:54px;height:54px;border-radius:16px;object-fit:cover}
+.c-item .thumb{grid-area:thumb;width:54px;height:54px;border-radius:16px;background:linear-gradient(160deg,var(--gold2),var(--mocha));
+  display:grid;place-items:center;color:#fff;font-family:Marcellus,serif;font-size:20px}
+.c-item .info{grid-area:info;min-width:0}
+.c-item h4{font-family:"Cormorant Garamond",serif;font-size:21px;font-weight:600;color:var(--coffee);line-height:1.1}
+.c-item .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.qty{grid-area:qty;display:flex;align-items:center;gap:4px}
+.qty button{width:36px;height:36px;min-height:36px;border:1px solid var(--line);background:#fff;border-radius:50%;font-size:16px;color:var(--coffee)}
+.qty b{min-width:24px;text-align:center}
+.c-item .amt{grid-area:amt;font-weight:800;color:var(--coffee);text-align:right;font-size:14px;white-space:nowrap}
+.drawer-foot{padding:20px 24px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-top:1px solid var(--line);background:var(--cream)}
+.total-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.total-row span{font-size:11px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+.total-row b{font-family:"Cormorant Garamond",serif;font-size:32px;color:var(--coffee);white-space:nowrap}
+.drawer-foot .note{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.55}
+.checkout{width:100%;height:56px;border:none;border-radius:999px;background:var(--coffee);color:var(--gold2);
+  font-size:13px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+.checkout:disabled{opacity:.4;cursor:default}
+.order-done{display:none;text-align:center;padding:8px 0 4px}
+.order-done .serif{font-size:30px;font-style:italic;color:var(--coffee);display:block}
+.order-done p{color:var(--muted);font-size:13px;line-height:1.65;margin-top:8px}
+.order-done b{color:var(--gold);letter-spacing:.2em}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,80px);z-index:95;background:var(--coffee);color:var(--cream);border:1px solid var(--gold);
+  border-radius:999px;padding:14px 24px;font-size:13px;font-weight:700;letter-spacing:.06em;opacity:0;transition:.4s cubic-bezier(.2,.8,.2,1);
+  box-shadow:0 24px 44px -18px rgba(29,16,7,.6);max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.toast b{color:var(--gold2)}
+
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+@media (max-width:860px){
+  nav{display:none}
+  .brew-grid{grid-template-columns:1fr}
+  .story-grid{grid-template-columns:1fr}
+  .story-main{min-height:420px}
+  .visit-grid{grid-template-columns:1fr}
+  .chip-a{left:4vw;top:26svh}.chip-b{right:4vw;top:64svh}
+  .chip{padding:8px 12px;font-size:10px}
+  .hero-kicker{top:11.5svh}
+  .giant{padding:15svh 0 19svh}
+  .giant .l1{font-size:9.4vw}
+  .giant .l2{font-size:9.4vw}
+  .cup-wrap{width:min(72vw,430px)}
+  .brand b{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .orbit,.steam i,.marquee .track,.scroll-hint::after{animation:none}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none;transition:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="brand" href="#top" aria-label="Commander Cafe home">
+    <span class="mark">C</span>
+    <span><b>COMMANDER CAFE</b><small>COMMANDER CITY · KARACHI</small></span>
+  </a>
+  <nav>
+    <a href="#menu">Menu</a><a href="#brew">Brew Builder</a><a href="#story">The House</a><a href="#visit">Visit</a>
+  </nav>
+  <button class="cart-btn" id="openCart" aria-label="Open cart">Cart <span class="n" id="cartCount">0</span></button>
+</header>
+
+<!-- PINNED 3D HERO : scroll dives into the cup -->
+<div class="hero-scroll" id="top">
+  <div class="hero" id="hero">
+    <div class="hero-dark" id="heroDark"></div>
+    <div class="giant" id="giant" aria-hidden="true">
+      <span class="l1" id="g1">COMMANDER</span>
+      <span class="l2" id="g2">CAFE</span>
+    </div>
+    <div class="hero-kicker" id="heroKicker"><span class="rule"></span><span>A Luxury Coffee House</span><span class="rule"></span></div>
+
+    <div class="cup-wrap" id="cupWrap">
+      <svg class="orbit" viewBox="0 0 200 200" aria-hidden="true">
+        <defs><path id="circ" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0"/></defs>
+        <text><textPath href="#circ">Commander Cafe · Commander City · Est. for coffee lovers · </textPath></text>
+      </svg>
+      <div class="steam" id="steam" aria-hidden="true"><i></i><i></i><i></i></div>
+      <img class="cup" src="__IMG0__" alt="A cup of latte with rosetta latte art, seen from above" fetchpriority="high">
+      <div class="cup-ring" aria-hidden="true"></div>
+    </div>
+
+    <div class="chip chip-a" id="chipA">Fresh <b>Latte Art</b></div>
+    <div class="chip chip-b" id="chipB">Slow <b>Roasted Beans</b></div>
+
+    <div class="hero-foot" id="heroFoot">
+      <p>Scroll — and step inside the cup.</p>
+      <div class="scroll-hint">Scroll</div>
+    </div>
+    <div class="hero-inside" id="heroInside">
+      <h2>Inside every cup,<br>a little luxury.</h2>
+      <p>Commander Cafe · Commander City</p>
+    </div>
+  </div>
+</div>
+
+<div class="marquee" aria-hidden="true"><div class="track" id="mqTrack"></div></div>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="sec-head reveal">
+    <div>
+      <div class="eyebrow">The Menu</div>
+      <h2>Poured with<br><em>quiet theatre.</em></h2>
+    </div>
+    <div class="side">
+      <p>Signature cups, baked mornings and slow afternoons. Drag through the menu and add what you love.</p>
+      <p style="margin-top:16px"><span class="demo-tag">Demo prices · PKR</span></p>
+    </div>
+  </div>
+  <div class="rail-wrap reveal">
+    <div class="rail" id="rail" aria-label="Menu, drag sideways"></div>
+    <div class="drag-note">Drag to explore</div>
+  </div>
+</section>
+
+<!-- BREW BUILDER -->
+<section class="brew" id="brew">
+  <div class="sec-head reveal">
+    <div>
+      <div class="eyebrow">Brew Builder</div>
+      <h2>Compose your<br><em>own cup.</em></h2>
+    </div>
+    <p class="side">Choose the base, the milk, the sweetness. Watch your glass fill, layer by layer — then add it to your cart.</p>
+  </div>
+  <div class="brew-grid">
+    <div class="glass-stage reveal">
+      <div class="glass" aria-hidden="true">
+        <div class="layer" id="ly-syrup"></div>
+        <div class="layer" id="ly-milk"></div>
+        <div class="layer" id="ly-coffee"></div>
+        <div class="layer" id="ly-foam"></div>
+      </div>
+      <div class="glass-name" id="brewName">The Commander Classic</div>
+      <div class="glass-price" id="brewPrice">PKR 530 · DEMO</div>
+    </div>
+    <div class="reveal" id="brewOpts"></div>
+  </div>
+</section>
+
+<!-- STORY -->
+<section id="story">
+  <div class="sec-head reveal">
+    <div>
+      <div class="eyebrow">The House</div>
+      <h2>A calm corner in<br><em>Commander City.</em></h2>
+    </div>
+    <p class="side">Warm wood, soft light and the low hum of the espresso machine — a place to slow down, meet, and stay a little longer.</p>
+  </div>
+  <div class="story-grid">
+    <figure class="story-main reveal">
+      <img src="__IMG1__" alt="Warm, premium cafe interior with a wooden counter and espresso bar" loading="lazy">
+      <figcaption><span>The Espresso Bar</span><b>Where every morning begins.</b></figcaption>
+    </figure>
+    <div class="story-side">
+      <div class="beans reveal"><img src="__IMG2__" alt="Freshly roasted coffee beans tumbling in a roaster" loading="lazy"></div>
+      <div class="story-card reveal">
+        <h3>Roasted slow, poured slower.</h3>
+        <p>Beans rested after roasting, milk steamed to silk, latte art finished by hand. Nothing rushed, nothing loud — just coffee made the way it should be, in the heart of Commander City, Karachi.</p>
+        <div class="sig">— Commander Cafe</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VISIT -->
+<section class="visit" id="visit">
+  <div class="sec-head reveal">
+    <div>
+      <div class="eyebrow">Visit</div>
+      <h2>Come, <em>sit with us.</em></h2>
+    </div>
+    <p class="side"><span class="demo-tag">Concept demo · Details to confirm</span></p>
+  </div>
+  <div class="visit-grid">
+    <div class="visit-card reveal">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
+      <h3>Find Us</h3>
+      <p><b>Commander Cafe</b><br>Commander City, Karachi.<br>The coffee house for the neighbourhood.</p>
+    </div>
+    <div class="visit-card reveal">
+      <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
+      <h3>Hours</h3>
+      <p><b>Open daily</b><br>Morning espresso to late-night mocha.<br>Demo hours: 8:00 AM – 12:00 AM.</p>
+    </div>
+    <div class="visit-card reveal">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 9h13v6a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M7 5c0-1 .8-1 .8-2M11 5c0-1 .8-1 .8-2"/></svg></div>
+      <h3>The Ritual</h3>
+      <p>Pick from the menu, or <b>build your own brew</b> above. Add it to the cart and imagine the first sip.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="f-brand">COMMANDER <i>CAFE</i></div>
+  <p>Commander City · Karachi<br>Espresso — Latte Art — Slow Mornings</p>
+  <p class="demo">Concept demo website. All prices shown are demo prices in PKR.</p>
+</footer>
+
+<!-- CART -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Your cart" aria-hidden="true">
+  <div class="drawer-head">
+    <div><h3>Your Tray</h3><small>Demo cart · Prices in PKR</small></div>
+    <button class="icon-btn" id="closeCart" aria-label="Close cart">✕</button>
+  </div>
+  <div class="drawer-items" id="cartItems"></div>
+  <div class="drawer-foot">
+    <div class="order-done" id="orderDone">
+      <span class="serif">Order imagined, beautifully.</span>
+      <p>This is a demo cart — no order was sent and nothing was charged.<br>Your demo order code: <b id="orderCode">CC-0000</b></p>
+    </div>
+    <div id="cartFoot">
+      <div class="total-row"><span>Total · Demo PKR</span><b id="cartTotal">PKR 0</b></div>
+      <p class="note">Demo prices in PKR for presentation only. Confirm real prices at the cafe counter.</p>
+      <button class="checkout" id="checkout" disabled>Place Demo Order</button>
+    </div>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var fmt=function(n){return "PKR "+n.toLocaleString("en-PK")};
+
+/* marquee */
+var words=["ESPRESSO","LATTE ART","COLD BREW","MOCHA","CROISSANT","SLOW MORNINGS","COMMANDER CITY"];
+var seq=words.map(function(w){return "<span>"+w+" <i>✦</i></span>"}).join("");
+$("#mqTrack").innerHTML=seq+seq;
+
+/* ---------- menu data ---------- */
+var MENU=[
+ {id:"latte",name:"Commander Latte",desc:"Double espresso under silk-steamed milk, finished with hand-poured rosetta art.",price:550,img:"__IMG3__",alt:"Latte with rosetta art from above"},
+ {id:"cappuccino",name:"Velvet Cappuccino",desc:"Airy foam, deep cocoa heart, a whisper of cinnamon on top.",price:500,img:"__IMG4__",alt:"Cappuccino with heart latte art"},
+ {id:"iced",name:"Iced Commander",desc:"Cold milk, bold espresso over ice — marbled, chilled, unhurried.",price:650,img:"__IMG5__",alt:"Iced latte in a tall glass"},
+ {id:"mocha",name:"Royal Mocha",desc:"Espresso and Belgian-style chocolate under whipped cream and cocoa dust.",price:700,img:"__IMG6__",alt:"Mocha topped with whipped cream"},
+ {id:"espresso",name:"Straight Espresso",desc:"A short, intense shot with golden crema. No distractions.",price:350,img:"__IMG7__",alt:"Espresso shot in a black cup with beans"},
+ {id:"croissant",name:"Butter Croissant",desc:"Flaky, golden, baked for the morning table. Best beside a latte.",price:450,img:"__IMG8__",alt:"Butter croissant on a ceramic plate"}
+];
+var rail=$("#rail");
+rail.innerHTML=MENU.map(function(m,i){
+ return '<article class="card"><div class="ph"><span class="no">Nº 0'+(i+1)+'</span>'+
+  '<img src="'+m.img+'" alt="'+m.alt+'" loading="lazy" draggable="false"></div>'+
+  '<div class="body"><h3>'+m.name+'</h3><p>'+m.desc+'</p>'+
+  '<div class="row"><div class="price"><small>Demo · PKR</small>'+fmt(m.price)+'</div>'+
+  '<button class="add-btn" data-add="'+m.id+'">Add +</button></div></div></article>';
+}).join("");
+
+/* drag to scroll (mouse) + native swipe (touch) */
+var down=false,startX=0,startL=0,moved=0;
+rail.addEventListener("pointerdown",function(e){
+ if(e.pointerType!=="mouse")return;
+ down=true;moved=0;startX=e.clientX;startL=rail.scrollLeft;rail.classList.add("dragging");
+});
+window.addEventListener("pointermove",function(e){
+ if(!down)return;var dx=e.clientX-startX;moved=Math.max(moved,Math.abs(dx));rail.scrollLeft=startL-dx;
+});
+window.addEventListener("pointerup",function(){down=false;rail.classList.remove("dragging")});
+rail.addEventListener("click",function(e){if(moved>8){e.preventDefault();e.stopPropagation();moved=0}},true);
+
+/* ---------- cart ---------- */
+var cart={}; /* id -> {name,price,img,qty,sub} */
+var drawer=$("#drawer"),scrim=$("#scrim"),toast=$("#toast"),toastT=null;
+function showToast(html){toast.innerHTML=html;toast.classList.add("show");
+ clearTimeout(toastT);toastT=setTimeout(function(){toast.classList.remove("show")},2600)}
+function cartList(){return Object.keys(cart).map(function(k){return cart[k]})}
+function renderCart(){
+ var items=cartList(),count=0,total=0;
+ items.forEach(function(it){count+=it.qty;total+=it.qty*it.price});
+ $("#cartCount").textContent=count;
+ $("#cartTotal").textContent=fmt(total);
+ $("#checkout").disabled=!items.length;
+ var box=$("#cartItems");
+ if(!items.length){
+   box.innerHTML='<div class="empty"><span class="serif">Your tray is empty.</span>Add a cup from the menu,<br>or compose your own brew.</div>';
+   return;
+ }
+ box.innerHTML=items.map(function(it){
+  var thumb=it.img?'<img src="'+it.img+'" alt="">':'<div class="thumb">C</div>';
+  return '<div class="c-item">'+thumb+'<div class="info"><h4>'+it.name+'</h4>'+
+   '<div class="sub">'+(it.sub?it.sub+" · ":"")+fmt(it.price)+' demo</div></div>'+
+   '<div class="qty"><button data-dec="'+it.id+'" aria-label="Decrease">−</button><b>'+it.qty+'</b>'+
+   '<button data-inc="'+it.id+'" aria-label="Increase">+</button></div>'+
+   '<div class="amt">'+fmt(it.qty*it.price)+'</div></div>';
+ }).join("");
+}
+function addToCart(item){
+ if(cart[item.id])cart[item.id].qty++;
+ else cart[item.id]={id:item.id,name:item.name,price:item.price,img:item.img||"",sub:item.sub||"",qty:1};
+ $("#orderDone").style.display="none";$("#cartFoot").style.display="";
+ renderCart();
+ showToast("<b>"+item.name+"</b> added to your tray · "+fmt(item.price)+" demo");
+}
+document.addEventListener("click",function(e){
+ var add=e.target.closest("[data-add]");
+ if(add){var m=MENU.filter(function(x){return x.id===add.dataset.add})[0];addToCart(m);return}
+ var inc=e.target.closest("[data-inc]"),dec=e.target.closest("[data-dec]");
+ if(inc&&cart[inc.dataset.inc]){cart[inc.dataset.inc].qty++;renderCart()}
+ if(dec&&cart[dec.dataset.dec]){var it=cart[dec.dataset.dec];it.qty--;if(it.qty<1)delete cart[it.id];renderCart()}
+});
+function openCart(){drawer.classList.add("open");scrim.classList.add("open");drawer.setAttribute("aria-hidden","false")}
+function closeCart(){drawer.classList.remove("open");scrim.classList.remove("open");drawer.setAttribute("aria-hidden","true")}
+$("#openCart").addEventListener("click",openCart);
+$("#closeCart").addEventListener("click",closeCart);
+scrim.addEventListener("click",closeCart);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeCart()});
+$("#checkout").addEventListener("click",function(){
+ if(!cartList().length)return;
+ $("#orderCode").textContent="CC-"+Math.floor(1000+Math.random()*9000);
+ cart={};renderCart();
+ $("#cartFoot").style.display="none";$("#orderDone").style.display="block";
+});
+renderCart();
+
+/* ---------- brew builder ---------- */
+var GROUPS=[
+ {key:"base",label:"01 · The Base",opts:[
+   {v:"Espresso",p:450},{v:"Cold Brew",p:550},{v:"Mocha",p:650}]},
+ {key:"milk",label:"02 · The Milk",opts:[
+   {v:"No Milk",p:0},{v:"Steamed Milk",p:80},{v:"Oat Milk",p:150},{v:"Fresh Cream",p:120}]},
+ {key:"syrup",label:"03 · The Sweetness",opts:[
+   {v:"None",p:0},{v:"Vanilla",p:100},{v:"Caramel",p:100},{v:"Hazelnut",p:120}]},
+ {key:"size",label:"04 · The Size",opts:[
+   {v:"Regular",p:0},{v:"Large",p:150}]},
+ {key:"shot",label:"05 · Extra Shot",opts:[
+   {v:"Single",p:0},{v:"Double Shot",p:180}]}
+];
+var brew={base:0,milk:1,syrup:0,size:0,shot:0};
+var brewOpts=$("#brewOpts");
+brewOpts.innerHTML=GROUPS.map(function(g){
+ return '<div class="opt-group"><h4>'+g.label+'</h4><div class="opts">'+
+  g.opts.map(function(o,i){
+   return '<button class="opt" data-g="'+g.key+'" data-i="'+i+'" aria-pressed="'+(brew[g.key]===i)+'">'+
+    o.v+(o.p?'<small>+'+o.p+'</small>':'')+'</button>';
+  }).join("")+'</div></div>';
+}).join("")+'<button class="brew-add" id="brewAdd">Add My Brew to Tray</button>';
+
+function brewCalc(){
+ var total=0,parts=[];
+ GROUPS.forEach(function(g){var o=g.opts[brew[g.key]];total+=o.p;parts.push(o.v)});
+ return {total:total,parts:parts};
+}
+function paintBrew(){
+ var c=brewCalc();
+ var hasMilk=brew.milk>0,hasSyrup=brew.syrup>0,large=brew.size===1,dbl=brew.shot===1;
+ var fill=large?96:84;
+ var syrupH=hasSyrup?9:0;
+ var milkH=hasMilk?(brew.milk===3?20:32):0;
+ var foamH=hasMilk?10:4;
+ var coffeeH=Math.max(18,fill-syrupH-milkH-foamH+(dbl?6:0));
+ var y=0;
+ function set(id,h){var el=$(id);el.style.height=h+"%";el.style.bottom=y+"%";y+=h}
+ set("#ly-syrup",syrupH);set("#ly-milk",milkH);set("#ly-coffee",coffeeH);set("#ly-foam",foamH);
+ var coffee=$("#ly-coffee");
+ coffee.style.background=brew.base===1
+   ?"linear-gradient(180deg,#7a4a26,#4a2a12)"
+   :brew.base===2?"linear-gradient(180deg,#6b3d20,#3a2110)"
+   :"linear-gradient(180deg,#5a3620,#33200f)";
+ var name="The "+(brew.base===1?"Cold Commander":brew.base===2?"Royal Mocha":"Commander Classic")+
+   (brew.syrup>0?" · "+GROUPS[2].opts[brew.syrup].v:"")+(large?" · Large":"");
+ $("#brewName").textContent=name;
+ $("#brewPrice").textContent=fmt(c.total)+" · DEMO";
+ return {name:name,total:c.total,parts:c.parts};
+}
+var currentBrew=paintBrew();
+brewOpts.addEventListener("click",function(e){
+ var b=e.target.closest(".opt");if(!b)return;
+ brew[b.dataset.g]=+b.dataset.i;
+ brewOpts.querySelectorAll('[data-g="'+b.dataset.g+'"]').forEach(function(x){
+   x.setAttribute("aria-pressed",x===b?"true":"false")});
+ currentBrew=paintBrew();
+});
+$("#brewAdd").addEventListener("click",function(){
+ var desc=currentBrew.parts.filter(function(p){return p!=="None"&&p!=="No Milk"}).join(", ");
+ addToCart({id:"brew-"+desc+"-"+currentBrew.total,name:currentBrew.name,
+   price:currentBrew.total,img:"",sub:"Custom brew · "+desc});
+ openCart();
+});
+
+/* ---------- pinned hero : slow, smooth dive into the cup ---------- */
+var heroScroll=$(".hero-scroll"),cup=$("#cupWrap"),giant=$("#giant"),
+    g1=$("#g1"),g2=$("#g2"),dark=$("#heroDark"),inside=$("#heroInside"),
+    foot=$("#heroFoot"),kicker=$("#heroKicker"),steam=$("#steam"),
+    chipA=$("#chipA"),chipB=$("#chipB");
+var target=0,current=0,raf=null;
+var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function clamp(v){return Math.max(0,Math.min(1,v))}
+function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+function measure(){
+ var r=heroScroll.getBoundingClientRect();
+ var total=heroScroll.offsetHeight-window.innerHeight;
+ target=total>0?clamp(-r.top/total):0;
+ if(!raf)raf=requestAnimationFrame(tick);
+}
+function tick(){
+ raf=null;
+ current+=(target-current)*(reduced?1:0.075); /* slow cinematic smoothing */
+ if(Math.abs(target-current)<0.0004)current=target;
+ var p=ease(current);
+ /* camera dives toward the latte art (origin = art centre in the photo) */
+ var scale=1+p*3.1;
+ cup.style.transform="scale("+scale+") rotate("+(-4*p)+"deg)";
+ cup.style.transformOrigin="62% 41%";
+ g1.style.transform="translateX("+(-46*p)+"vw)";
+ g2.style.transform="translateX("+(46*p)+"vw)";
+ giant.style.opacity=String(1-clamp(p*1.7));
+ kicker.style.opacity=String(1-clamp(p*2.4));
+ foot.style.opacity=String(1-clamp(p*2.6));
+ steam.style.opacity=String(1-clamp(p*2));
+ chipA.style.transform="translateY("+(-90*p)+"px)";chipA.style.opacity=String(1-clamp(p*2.2));
+ chipB.style.transform="translateY("+(90*p)+"px)";chipB.style.opacity=String(1-clamp(p*2.2));
+ dark.style.opacity=String(clamp((p-0.42)/0.5)*0.72);
+ var ip=clamp((current-0.74)/0.2);
+ inside.style.opacity=String(ip);
+ inside.style.transform="translateY("+((1-ip)*34)+"px)";
+ if(current!==target)raf=requestAnimationFrame(tick);
+}
+window.addEventListener("scroll",measure,{passive:true});
+window.addEventListener("resize",measure);
+measure();
+
+/* reveal on scroll */
+var io=new IntersectionObserver(function(es){
+ es.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target)}});
+},{threshold:0.12});
+document.querySelectorAll(".reveal").forEach(function(el){io.observe(el)});
+})();
+</script>
+<script src="imgs0.js"></script><script src="imgs1.js"></script><script>(function(){function fix(){document.querySelectorAll('img').forEach(function(im){var s=im.getAttribute('src')||'';var m=s.match(/__IMG(\d+)__/);if(m&&window.__IMGS[m[1]])im.src=window.__IMGS[m[1]];});document.querySelectorAll('[style]').forEach(function(el){var st=el.getAttribute('style');if(st&&st.indexOf('__IMG')>-1)el.setAttribute('style',st.replace(/__IMG(\d+)__/g,function(_,n){return window.__IMGS[n]||'';}));});}document.addEventListener('DOMContentLoaded',fix);setInterval(fix,800);})();</script></body>
+</html>
